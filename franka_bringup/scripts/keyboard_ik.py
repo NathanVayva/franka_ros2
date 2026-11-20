@@ -6,16 +6,6 @@
   espace : stop                        Ctrl+C : quitter
 Maintenir une touche pour bouger. La pince reste toujours orientée vers le bas.
 
-Principe (mêmes notations que rob_lib.cpp du projet S7 delay-robust-teleop-6dof) :
-  1. Le clavier déplace la position désirée Pd à la vitesse dPd.
-  2. cmd_cinematique calcule le torseur désiré de la pince :
-       dPe = dPd + Kp * epsilon_p           (epsilon_p = Pd - Pe)
-       we  = L^-1 (K0 * epsilon0 + L^T wd)  (epsilon0 : erreur d'orientation entre Ae et Ad)
-  3. Il le convertit en vitesses articulaires dq (QP sous contraintes ou pseudo-inverse).
-  4. dq est envoyé au contrôleur keyboard_joint1_controller
-     (JointGroupVelocityController sur les 7 joints).
-
-Test hors robot des calculs : python3 keyboard_ik.py test
 """
 import select
 import sys
@@ -40,7 +30,8 @@ DT = 1.0 / FREQUENCE       # s, pas de temps
 
 VITESSE_INITIALE = 0.05    # m/s, vitesse de Pd au démarrage
 VITESSE_MAX = 0.30         # m/s, plafond réglable avec +
-ACCEL_CARTESIENNE = 0.3    # m/s², rampe sur dPd
+ACCEL_CARTESIENNE = 0.3    # m/s², rampe sur dPd au démarrage
+DECEL_CARTESIENNE = 1.0    # m/s², rampe sur dPd au relâchement (arrêt plus franc)
 
 KP = 4.0                   # 1/s, gain sur l'erreur de position epsilon_p
 K0 = 3.0                   # 1/s, gain sur l'erreur d'orientation epsilon0
@@ -53,7 +44,12 @@ POIDS_POSTURE = 3e-4       # QP : poids de la posture (plus grand = coude mieux 
 GAIN_BUTEE = 2.0           # 1/s, QP : un joint ralentit en approchant de sa butée (amortisseur)
 
 ECART_CIBLE_MAX = 0.05     # m, Pd ne peut pas s'éloigner plus de la pince
-DELAI_RELACHEMENT = 0.6    # s sans répétition de touche = touche relâchée
+# Le terminal ne signale pas le relâchement d'une touche : on le déduit de l'arrêt des
+# répétitions (une toutes les ~30 ms quand la touche est maintenue). Le délai doit donc être
+# plus long que l'intervalle de répétition, mais court pour qu'un appui bref reste un petit pas.
+# Au début d'un appui maintenu, le terminal attend ~0,5 s avant de répéter : la pince fait
+# un petit pas, marque une pause, puis avance en continu.
+DELAI_RELACHEMENT = 0.1    # s sans répétition de touche = touche relâchée
 MARGE_BUTEE = 0.1          # rad, on arrête un joint à cette distance de sa butée
 
 # Espace de travail autorisé pour Pd (repère de la base)
@@ -189,9 +185,6 @@ def calcul_L(Ad, Ae):
 def cmd_cinematique(robot, q, dq_precedent, Pd, Ad, dPd, wd,
                     Kp=KP, K0=K0, lambda_L=LAMBDA_L):
     """Un pas de commande cinématique : vitesses articulaires dq qui amènent la pince en (Pd, Ad).
-
-    Contrairement à cmd_cinematique de rob_lib.cpp qui boucle jusqu'à convergence,
-    cette fonction calcule un seul pas : elle est appelée à chaque tour du timer.
     """
     theta = Rob2Model(q)
     Te, _ = MGD(theta, robot.DH)
@@ -404,7 +397,8 @@ class TeleopIK(Node):
         """Déplace Pd selon le clavier et calcule la commande cinématique."""
         # dPd : rampe vers la vitesse demandée au clavier
         vitesse_voulue = self.direction * self.vitesse_max
-        self.dPd = rampe(self.dPd, vitesse_voulue, ACCEL_CARTESIENNE * DT)
+        accel = ACCEL_CARTESIENNE if self.direction.any() else DECEL_CARTESIENNE
+        self.dPd = rampe(self.dPd, vitesse_voulue, accel * DT)
 
         # Nouvelle Pd = ancienne + dPd * dt, gardée dans l'espace de travail
         nouvelle_Pd = limiter_espace_travail(self.Pd + self.dPd * DT)

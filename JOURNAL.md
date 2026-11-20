@@ -396,3 +396,21 @@ Il couvre le contexte, les fichiers, le clavier, la commande cinématique (QP), 
 - Constat : la clé `~/.ssh/id_ed25519` est bien enregistrée sur GitHub, et le serveur l'accepte (`Server accepts key`).
 - Cause : la clé privée est protégée par une passphrase. Les commandes de l'assistant tournent sans terminal, donc SSH ne peut pas la demander, et l'agent SSH était vide. En plus, le remote était en HTTPS, sans identifiants.
 - Résolution : `ssh-add ~/.ssh/id_ed25519` (passphrase saisie par l'utilisateur), remote passé en SSH (`git@github.com:NathanVayva/franka_ros2.git`), puis `git push -u origin fr3-teleop`. La ligne Co-Authored-By a été retirée des commits avant le push, à la demande de l'utilisateur.
+
+## 2026-11-20 — Clavier : un appui bref fait un grand pas
+
+**13. Un appui d'une fraction de seconde déplace la pince de 3 cm, et elle met ~1 s à s'arrêter**
+- Cause : le terminal ne signale pas le relâchement d'une touche. Le script le déduit de l'arrêt des répétitions automatiques. Or le terminal attend ~0,5 s avant la première répétition, d'où `DELAI_RELACHEMENT = 0.6 s` : un appui bref était pris pour un appui maintenu de 0,6 s. La cible ralentissait ensuite avec la même rampe douce qu'au démarrage (0,3 m/s²).
+- Résolution :
+  - `DELAI_RELACHEMENT = 0.1 s`, plus long que l'intervalle entre deux répétitions (~30 ms) ;
+  - nouvelle rampe d'arrêt `DECEL_CARTESIENNE = 1.0 m/s²`, distincte de celle du démarrage.
+- Contrepartie : en début d'appui maintenu, la pince fait un petit pas, s'arrête ~0,4 s (le temps que le terminal commence à répéter), puis avance en continu. On peut réduire cette pause en baissant le délai de répétition du clavier dans les réglages système.
+- Mesures, robot idéal simulé (z, vitesse de la cible) :
+
+| Scénario | Avant | Après |
+|---|---|---|
+| Appui bref, 0,05 m/s | 30 mm, stable en 0,91 s | 1,9 mm, stable en 0,29 s |
+| Maintenu 2 s, 0,05 m/s : course après le relâchement | 34 mm, 0,97 s | 6 mm, 0,47 s |
+| Maintenu 1 s, vitesse max 0,3 m/s : course après le relâchement | 264 mm, 2,5 s | 30 mm, 1,5 s (dont ~7 mm de dépassement qui revient) |
+
+- `keyboard_ik.py test` : ok. Non testé dans Gazebo : l'utilisateur avait son propre `keyboard_ik.py` en cours.
