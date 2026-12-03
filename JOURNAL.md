@@ -414,3 +414,8 @@ Il couvre le contexte, les fichiers, le clavier, la commande cinématique (QP), 
 | Maintenu 1 s, vitesse max 0,3 m/s : course après le relâchement | 264 mm, 2,5 s | 30 mm, 1,5 s (dont ~7 mm de dépassement qui revient) |
 
 - `keyboard_ik.py test` : ok. Non testé dans Gazebo : l'utilisateur avait son propre `keyboard_ik.py` en cours.
+
+## 2026-12-03 — Schémas de la commande par compliance active
+- `docs/admittance.drawio` : la boucle externe d'admittance (force estimée → filtre → modèle virtuel M ẍ + D ẋ + K x = F → Pd = P_repos + x) alimente la boucle cinématique existante de `keyboard_ik.py`.
+- `docs/impedance.drawio` : même mise en page, mêmes noms de blocs, pour passer facilement d'un schéma à l'autre. Le modèle virtuel devient F = K e + D ė, sans intégration ni mesure de force. La boucle interne devient τ = Jᵀ F + τ_posture + C q̇, comme dans `cartesian_impedance_example_controller.cpp`.
+- Les fichiers s'ouvrent sur app.diagrams.net. L'utilisateur code lui-même le contrôleur, pour apprendre : il commence par l'admittance 1D, avec un test et un tracé.

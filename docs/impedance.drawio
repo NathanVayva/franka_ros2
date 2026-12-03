@@ -1,0 +1,96 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="impedance" name="Impédance">
+    <mxGraphModel dx="2627" dy="853" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ext" parent="1" style="rounded=1;arcSize=4;dashed=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;" value="Boucle externe : impédance (décide quelle force exercer)" vertex="1">
+          <mxGeometry height="190" width="610" x="350" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="int" parent="1" style="rounded=1;arcSize=4;dashed=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;" value="Boucle interne : couples (transforme la force en couples moteurs)" vertex="1">
+          <mxGeometry height="200" width="790" x="170" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="fext" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="F_ext (N)&lt;br&gt;&lt;i&gt;n&#39;est plus mesurée&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="-60" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="modele" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=2;" value="&lt;b&gt;Modèle virtuel&lt;/b&gt;&lt;br&gt;F = K e + D ė&lt;br&gt;&lt;i&gt;une formule, plus d&#39;intégration&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="240" x="390" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="repos" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;P_repos&lt;/b&gt;&lt;br&gt;&lt;i&gt;fixe, clavier ou stylet&lt;/i&gt;" vertex="1">
+          <mxGeometry height="44" width="140" x="770" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="somme" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontSize=18;fontStyle=1;" value="+" vertex="1">
+          <mxGeometry height="40" width="40" x="820" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="loi" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Loi de passage aux joints&lt;/b&gt;&lt;br&gt;τ_tâche = Jᵀ F" vertex="1">
+          <mxGeometry height="60" width="200" x="740" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="qp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;Assemblage des couples&lt;/b&gt;&lt;br&gt;τ = τ_tâche + τ_posture + C q̇" vertex="1">
+          <mxGeometry height="60" width="200" x="470" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="robot" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;" value="&lt;b&gt;Contrôleur couple&lt;/b&gt;&lt;br&gt;+ FR3 (Gazebo)" vertex="1">
+          <mxGeometry height="70" width="200" x="190" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="mgd" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;b&gt;MGD(q)&lt;/b&gt; → Pe&lt;br&gt;J(q), C(q, q̇)" vertex="1">
+          <mxGeometry height="50" width="200" x="470" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="monde" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;Monde&lt;/b&gt;&lt;br&gt;main, obstacle, table" vertex="1">
+          <mxGeometry height="60" width="140" x="-60" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="physlabel" parent="1" style="text;html=1;align=center;fontColor=#d79b00;fontStyle=1;" value="Boucle physique&lt;br&gt;&lt;i&gt;(pas dans le code)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="10" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="repos" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#dae8fc;" target="somme" value="+">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="somme" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#dae8fc;" target="modele" value="e = P_repos − Pe&lt;br&gt;ė = dPd − dPe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="modele" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" target="loi" value="F (N)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="220" />
+              <mxPoint x="840" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="loi" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#d5e8d4;" target="qp" value="τ_tâche">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="qp" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#d5e8d4;" target="robot" value="τ (N·m)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="robot" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;labelBackgroundColor=#d5e8d4;" target="mgd" value="q, q̇ mesurés">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="mgd" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;labelBackgroundColor=#d5e8d4;" target="somme" value="−&amp;nbsp; Pe, dPe = J q̇">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="400" />
+              <mxPoint x="950" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="mgd" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;labelBackgroundColor=#d5e8d4;" target="qp" value="J, C">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="robot" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;fontColor=#d79b00;labelBackgroundColor=#ffffff;" target="monde" value="la pince bouge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="monde" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;fontColor=#d79b00;labelBackgroundColor=#ffffff;" target="fext" value="réaction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="fext" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#d79b00;fontColor=#d79b00;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;entryX=0.5;entryY=0;" target="robot" value="agit directement&lt;br&gt;sur le bras">
+          <mxGeometry relative="1" x="0.055" as="geometry">
+            <Array as="points">
+              <mxPoint x="72.6" y="135" />
+              <mxPoint x="162" y="135" />
+              <mxPoint x="162" y="220" />
+              <mxPoint x="290" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
